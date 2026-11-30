@@ -1,1 +1,52 @@
-.
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mesa Multi-IA</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <h1>🧠 MESA MULTI-IA</h1>
+    <p>Un equipo de inteligencias trabajando contigo</p>
+  </header>
+
+  <main>
+    <section class="proyecto">
+      <h2>Mi espacio de trabajo</h2>
+      <input type="text" id="nombreProyecto"
+        placeholder="Nombre del proyecto">
+    </section>
+
+    <section class="instruccion">
+      <h2>Nueva instrucción</h2>
+      <textarea id="instruccion"
+        placeholder="¿Qué queremos resolver o desarrollar?"></textarea>
+      <button id="enviar">Distribuir instrucción</button>
+    </section>
+
+    <section class="equipo">
+      <h2>Nuestro equipo de IA</h2>
+      <div class="ia">ChatGPT</div>
+      <div class="ia">Gemini</div>
+      <div class="ia">DeepSeek</div>
+    </section>
+
+    <section class="resultados">
+      <h2>Mesa de resultados</h2>
+      <div id="respuestas">
+        Aquí aparecerán las respuestas del equipo.
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>MESA MULTI-IA | Tu proyecto, tu equipo, tus decisiones.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
