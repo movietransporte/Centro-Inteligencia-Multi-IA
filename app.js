@@ -3,15 +3,14 @@ const instruccion = document.getElementById("instruccion");
 const nombreProyecto = document.getElementById("nombreProyecto");
 const respuestas = document.getElementById("respuestas");
 const enviar = document.getElementById("enviar");
+const seleccionarTodas = document.getElementById("seleccionarTodas");
+const contador = document.getElementById("contador");
 
 const inteligencias = [
   { id: "chatgpt", nombre: "ChatGPT", url: "https://chatgpt.com/" },
   { id: "gemini", nombre: "Gemini", url: "https://gemini.google.com/" },
   { id: "deepseek", nombre: "DeepSeek", url: "https://chat.deepseek.com/" }
 ];
-
-const seleccionarTodas = document.getElementById("seleccionarTodas");
-const contador = document.getElementById("contador");
 
 function obtenerEquipo() {
   return inteligencias.filter(ia =>
@@ -31,11 +30,9 @@ inteligencias.forEach(ia => {
 
 seleccionarTodas.addEventListener("click", () => {
   const activar = obtenerEquipo().length !== inteligencias.length;
-
   inteligencias.forEach(ia => {
     document.getElementById(ia.id).checked = activar;
   });
-
   actualizarContador();
 });
 
@@ -54,7 +51,7 @@ enviar.addEventListener("click", () => {
 INSTRUCCIÓN:
 ${texto}
 
-Trabaja sobre esta instrucción y entrega una respuesta clara, técnica y fundamentada.`;
+Trabaja sobre esta instrucción y entrega una respuesta clara y fundamentada.`;
 
   const titulo = document.createElement("h3");
   titulo.textContent = "Equipo participante: " + equipo.length;
@@ -70,22 +67,15 @@ Trabaja sobre esta instrucción y entrega una respuesta clara, técnica y fundam
     const copiar = document.createElement("button");
     copiar.textContent = "Copiar instrucción";
 
-    copiar.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(prompt);
-        copiar.textContent = "¡Instrucción copiada!";
-      } catch {
-        alert("No se pudo copiar automáticamente. Intenta nuevamente.");
-      }
-    });
+    copiar.onclick = async () => {
+      await navigator.clipboard.writeText(prompt);
+      copiar.textContent = "¡Copiada!";
+    };
 
     const abrir = document.createElement("button");
     abrir.textContent = "Abrir " + ia.nombre;
     abrir.style.marginTop = "8px";
-
-    abrir.addEventListener("click", () => {
-      window.open(ia.url, "_blank");
-    });
+    abrir.onclick = () => window.open(ia.url, "_blank");
 
     const etiqueta = document.createElement("p");
     etiqueta.textContent = "Respuesta de " + ia.nombre + ":";
@@ -106,6 +96,95 @@ Trabaja sobre esta instrucción y entrega una respuesta clara, técnica y fundam
     respuestas.appendChild(bloque);
   });
 
+  const guardar = document.createElement("button");
+  guardar.textContent = "Guardar ronda";
+  guardar.style.marginTop = "15px";
+
+  guardar.onclick = () => {
+    const datos = equipo.map(ia => ({
+      inteligencia: ia.nombre,
+      respuesta: respuestas.querySelectorAll("textarea")[
+        equipo.indexOf(ia)
+      ].value
+    }));
+
+    localStorage.setItem(
+      "mesa_ronda_" + encodeURIComponent(proyecto || "sin_nombre"),
+      JSON.stringify(datos)
+    );
+
+    alert("Ronda guardada correctamente.");
+  };
+
+  const debate = document.createElement("button");
+  debate.textContent = "Iniciar debate conjunto";
+  debate.style.marginTop = "10px";
+
+  debate.onclick = async () => {
+    const campos = respuestas.querySelectorAll("textarea");
+
+    const datos = equipo.map((ia, i) => ({
+      nombre: ia.nombre,
+      respuesta: campos[i].value.trim()
+    }));
+
+    if (datos.filter(d => d.respuesta).length < 2) {
+      alert("Necesitamos al menos dos respuestas para debatir.");
+      return;
+    }
+
+    const contenido = datos.map(d =>
+      d.nombre + ":\n" + (d.respuesta || "Sin respuesta")
+    ).join("\n\n");
+
+    const promptDebate = `Actúa como coordinador de un equipo de inteligencias artificiales.
+
+PROYECTO: ${proyecto || "Sin nombre"}
+
+INSTRUCCIÓN ORIGINAL:
+${texto}
+
+RESPUESTAS DEL EQUIPO:
+${contenido}
+
+Analiza las respuestas:
+1. Identifica coincidencias.
+2. Detecta contradicciones.
+3. Señala errores o puntos débiles.
+4. Explica qué aportes son mejores.
+5. Propón una solución conjunta fundamentada.
+
+No aceptes automáticamente ninguna respuesta. Razona y cuestiona.`;
+
+    const panel = document.createElement("div");
+    panel.className = "ia";
+
+    const tituloDebate = document.createElement("h3");
+    tituloDebate.textContent = "Debate del equipo";
+
+    const campoDebate = document.createElement("textarea");
+    campoDebate.value = promptDebate;
+
+    const copiarDebate = document.createElement("button");
+    copiarDebate.textContent = "Copiar instrucción del debate";
+    copiarDebate.onclick = async () => {
+      await navigator.clipboard.writeText(promptDebate);
+      copiarDebate.textContent = "¡Debate copiado!";
+    };
+
+    const abrirCoordinador = document.createElement("button");
+    abrirCoordinador.textContent =
+      "Abrir coordinador: " + equipo[0].nombre;
+    abrirCoordinador.style.marginTop = "8px";
+    abrirCoordinador.onclick = () =>
+      window.open(equipo[0].url, "_blank");
+
+    panel.append(tituloDebate, campoDebate, copiarDebate, abrirCoordinador);
+    respuestas.appendChild(panel);
+    panel.scrollIntoView({ behavior: "smooth" });
+  };
+
+  respuestas.append(guardar, debate);
   actualizarContador();
 });
 
