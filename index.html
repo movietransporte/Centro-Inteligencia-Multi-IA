@@ -1,63 +1,94 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101827">
   <title>Mesa Multi-IA</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
 <header>
   <h1>🧠 MESA MULTI-IA</h1>
   <p>Un equipo de inteligencias trabajando contigo</p>
 </header>
 
 <main>
+  <nav class="modo-nav">
+    <button id="modoProyectos" class="modo activo" type="button">📁 Mis proyectos</button>
+    <button id="modoConsulta" class="modo" type="button">💬 Consulta rápida</button>
+  </nav>
 
-  <section>
-    <h2>Mi espacio de trabajo</h2>
-    <input type="text" id="nombreProyecto"
-      placeholder="Nombre del proyecto">
-  </section>
+  <section id="vistaProyectos">
+    <div class="encabezado-seccion">
+      <div>
+        <h2>Mis proyectos</h2>
+        <p>Trabajos que puedes guardar, pausar y continuar.</p>
+      </div>
+      <button id="crearProyecto" class="secundario" type="button">＋ Nuevo proyecto</button>
+    </div>
+    <div id="listaProyectos" class="lista-proyectos"></div>
 
-  <section>
-    <h2>1. Nueva instrucción</h2>
-    <textarea id="instruccion"
-      placeholder="¿Qué queremos resolver o desarrollar?"></textarea>
-  </section>
+    <div id="areaProyecto" class="oculto">
+      <div class="encabezado-seccion">
+        <h2 id="tituloProyecto">Proyecto</h2>
+        <button id="cerrarProyecto" class="secundario" type="button">Volver a proyectos</button>
+      </div>
+      <label for="nombreProyecto">Nombre del proyecto</label>
+      <input id="nombreProyecto" type="text" placeholder="Nombre del proyecto">
+      <label for="descripcionProyecto">Descripción</label>
+      <textarea id="descripcionProyecto" rows="2" placeholder="¿Qué queremos conseguir?"></textarea>
+      <label for="estadoProyecto">Estado</label>
+      <select id="estadoProyecto">
+        <option>En desarrollo</option>
+        <option>Pausado</option>
+        <option>Terminado</option>
+      </select>
+      <label for="instruccionProyecto">Nueva instrucción o tarea</label>
+      <textarea id="instruccionProyecto" placeholder="¿Qué queremos resolver o desarrollar?"></textarea>
 
-  <section>
-    <h2>2. Selecciona tu equipo de IA</h2>
-    <p>Puedes elegir una, varias o todas.</p>
-
-    <label><input type="checkbox" id="chatgpt" checked> ChatGPT</label>
-    <label><input type="checkbox" id="gemini" checked> Gemini</label>
-    <label><input type="checkbox" id="deepseek" checked> DeepSeek</label>
-
-    <button id="seleccionarTodas">Seleccionar todas</button>
-    <p id="contador">3 inteligencias seleccionadas</p>
-  </section>
-
-  <section>
-    <h2>3. Distribuir instrucción</h2>
-    <button id="enviar">Preparar trabajo del equipo</button>
-  </section>
-
-  <section>
-    <h2>4. Mesa de resultados</h2>
-    <div id="respuestas">
-      Aquí aparecerán las respuestas del equipo.
+      <div class="subtitulo">Equipo para esta ronda</div>
+      <div id="equipoProyecto" class="equipo-opciones"></div>
+      <label for="coordinadorProyecto">Coordinador de la ronda</label>
+      <select id="coordinadorProyecto"></select>
+      <button id="prepararProyecto" type="button">Preparar trabajo del equipo</button>
+      <div id="resultadosProyecto"></div>
+      <div class="acciones-finales">
+        <button id="guardarRonda" class="secundario" type="button">Guardar ronda</button>
+        <button id="debateProyecto" class="secundario" type="button">Preparar debate conjunto</button>
+        <button id="exportarProyecto" class="secundario" type="button">Exportar proyecto</button>
+        <button id="importarProyecto" class="secundario" type="button">Importar proyecto</button>
+        <input id="archivoImportar" type="file" accept="application/json,.json" class="oculto">
+      </div>
+      <div id="historialProyecto"></div>
     </div>
   </section>
 
+  <section id="vistaConsulta" class="oculto">
+    <h2>Consulta rápida</h2>
+    <p>Haz una pregunta sin crear un proyecto. Puedes pedir respuestas individuales, análisis o combinar funciones.</p>
+    <label for="preguntaRapida">¿Qué quieres consultar?</label>
+    <textarea id="preguntaRapida" placeholder="Escribe aquí tu pregunta..."></textarea>
+    <div class="subtitulo">Selecciona las inteligencias participantes</div>
+    <div id="equipoConsulta" class="equipo-opciones"></div>
+    <label for="modoConsultaTipo">Distribución del trabajo</label>
+    <select id="modoConsultaTipo">
+      <option value="todos">Todos responden la misma pregunta</option>
+      <option value="analisis">Todos analizan desde su rol</option>
+      <option value="mixto">Trabajo combinado: respuestas y análisis</option>
+    </select>
+    <label for="coordinadorConsulta">Coordinador (opcional)</label>
+    <select id="coordinadorConsulta"></select>
+    <button id="prepararConsulta" type="button">Preparar consulta para el equipo</button>
+    <div id="resultadosConsulta"></div>
+    <div class="acciones-finales">
+      <button id="guardarConsulta" class="secundario" type="button">Guardar consulta en historial</button>
+    </div>
+    <div id="historialConsultas"></div>
+  </section>
 </main>
 
-<footer>
-  MESA MULTI-IA | Tu proyecto, tu equipo, tus decisiones.
-</footer>
-
+<footer>MESA MULTI-IA | Tu proyecto, tu equipo, tus decisiones.</footer>
 <script src="app.js"></script>
 </body>
 </html>
