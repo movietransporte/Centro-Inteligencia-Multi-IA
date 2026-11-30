@@ -9,44 +9,55 @@
 </head>
 <body>
 
-  <header>
-    <h1>🧠 MESA MULTI-IA</h1>
-    <p>Un equipo de inteligencias trabajando contigo</p>
-  </header>
+<header>
+  <h1>🧠 MESA MULTI-IA</h1>
+  <p>Un equipo de inteligencias trabajando contigo</p>
+</header>
 
-  <main>
-    <section class="proyecto">
-      <h2>Mi espacio de trabajo</h2>
-      <input type="text" id="nombreProyecto"
-        placeholder="Nombre del proyecto">
-    </section>
+<main>
 
-    <section class="instruccion">
-      <h2>Nueva instrucción</h2>
-      <textarea id="instruccion"
-        placeholder="¿Qué queremos resolver o desarrollar?"></textarea>
-      <button id="enviar">Distribuir instrucción</button>
-    </section>
+  <section>
+    <h2>Mi espacio de trabajo</h2>
+    <input type="text" id="nombreProyecto"
+      placeholder="Nombre del proyecto">
+  </section>
 
-    <section class="equipo">
-      <h2>Nuestro equipo de IA</h2>
-      <div class="ia">ChatGPT</div>
-      <div class="ia">Gemini</div>
-      <div class="ia">DeepSeek</div>
-    </section>
+  <section>
+    <h2>1. Nueva instrucción</h2>
+    <textarea id="instruccion"
+      placeholder="¿Qué queremos resolver o desarrollar?"></textarea>
+  </section>
 
-    <section class="resultados">
-      <h2>Mesa de resultados</h2>
-      <div id="respuestas">
-        Aquí aparecerán las respuestas del equipo.
-      </div>
-    </section>
-  </main>
+  <section>
+    <h2>2. Selecciona tu equipo de IA</h2>
+    <p>Puedes elegir una, varias o todas.</p>
 
-  <footer>
-    <p>MESA MULTI-IA | Tu proyecto, tu equipo, tus decisiones.</p>
-  </footer>
+    <label><input type="checkbox" id="chatgpt" checked> ChatGPT</label>
+    <label><input type="checkbox" id="gemini" checked> Gemini</label>
+    <label><input type="checkbox" id="deepseek" checked> DeepSeek</label>
 
-  <script src="app.js"></script>
+    <button id="seleccionarTodas">Seleccionar todas</button>
+    <p id="contador">3 inteligencias seleccionadas</p>
+  </section>
+
+  <section>
+    <h2>3. Distribuir instrucción</h2>
+    <button id="enviar">Preparar trabajo del equipo</button>
+  </section>
+
+  <section>
+    <h2>4. Mesa de resultados</h2>
+    <div id="respuestas">
+      Aquí aparecerán las respuestas del equipo.
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  MESA MULTI-IA | Tu proyecto, tu equipo, tus decisiones.
+</footer>
+
+<script src="app.js"></script>
 </body>
 </html>
