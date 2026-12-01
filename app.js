@@ -195,9 +195,9 @@ function promptBase(pregunta, rol, tipo) {
   if (tipo === "analisis") instruccionRol = "Analiza críticamente la pregunta desde tu especialidad. Identifica supuestos, riesgos, alternativas y conclusiones.";
   if (tipo === "mixto" && /auditor|crítico/i.test(rol)) instruccionRol = "No repitas una respuesta general: audita el planteamiento, detecta errores, riesgos y contradicciones, y propone mejoras.";
   else if (tipo === "mixto" && /investigador|especialista|arquitecto/i.test(rol)) instruccionRol = "Investiga y desarrolla una respuesta sustancial desde tu especialidad, con ejemplos y fundamentos.";
-  return "Trabajas como integrante de una mesa de inteligencias artificiales.\\n\\nPREGUNTA / TAREA:\\n" +
-    pregunta + "\\n\\nTU ROL: " + rol + "\\n\\n" + instruccionRol +
-    "\\n\\nDistingue hechos, supuestos y recomendaciones. No inventes fuentes ni datos.";
+  return "Trabajas como integrante de una mesa de inteligencias artificiales.\n\nPREGUNTA / TAREA:\n" +
+    pregunta + "\n\nTU ROL: " + rol + "\n\n" + instruccionRol +
+    "\n\nDistingue hechos, supuestos y recomendaciones. No inventes fuentes ni datos.";
 }
 function renderRespuestasProyecto() {
   const cont = document.getElementById("resultadosProyecto"); cont.replaceChildren();
