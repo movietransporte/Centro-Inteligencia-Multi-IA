@@ -39,7 +39,7 @@ async function copiar(texto) {
 try {
 await navigator.clipboard.writeText(texto);
 alert("Instrucción copiada. Ahora puedes pegarla en la IA.");
-} catch () {
+} catch (error) {
 alert("No se pudo copiar automáticamente. Mantén pulsado el texto y cópialo.");
 }
 }
