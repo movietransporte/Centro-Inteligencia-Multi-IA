@@ -1,4 +1,4 @@
-const IA = [
+iconst IA = [
   { id: "chatgpt", nombre: "ChatGPT", url: "https://chatgpt.com/" },
   { id: "gemini", nombre: "Gemini", url: "https://gemini.google.com/" },
   { id: "deepseek", nombre: "DeepSeek", url: "https://chat.deepseek.com/" }
@@ -219,6 +219,70 @@ function renderRespuestasProyecto() {
     cont.appendChild(bloque);
   });
 }
+document.getElementById("planificarProyecto").onclick = () => {
+  if (!proyectoActual) return;
+  sincronizarProyecto();
+
+  const ids = proyectoActual.participantes || [];
+  if (!ids.length) return alert("Selecciona al menos una IA.");
+  if (!proyectoActual.instruccion.trim())
+    return alert("Escribe primero la tarea del proyecto.");
+
+  const equipo = ids.map(id => {
+    const ia = IA.find(x => x.id === id);
+    return (ia ? ia.nombre : id) + " — Rol: " +
+      (proyectoActual.roles?.[id] || "Investigador");
+  }).join("\n");
+
+  const coordinador = IA.find(x => x.id === proyectoActual.coordinador);
+  if (!coordinador)
+    return alert("Selecciona una IA como coordinadora.");
+
+  const prompt = "Actúa como coordinador de una mesa de inteligencias artificiales.\n\n" +
+    "PROYECTO: " + proyectoActual.nombre + "\n\n" +
+    "TAREA ORIGINAL:\n" + proyectoActual.instruccion + "\n\n" +
+    "EQUIPO Y ROLES:\n" + equipo + "\n\n" +
+    "TU FUNCIÓN: organiza el trabajo. Divide la tarea en actividades complementarias, " +
+    "asigna una actividad concreta a cada participante según su rol, establece " +
+    "el resultado esperado y señala cómo se integrarán los resultados.\n\n" +
+    "Entrega un plan numerado, claro y verificable. No inventes datos ni fuentes. " +
+    "No ejecutes las tareas: presenta primero el plan para su revisión y aprobación.";
+
+  const cont = document.getElementById("resultadoPlan");
+  cont.replaceChildren();
+
+  const area = document.createElement("textarea");
+  area.value = prompt;
+  area.readOnly = true;
+
+  const aviso = document.createElement("p");
+  aviso.textContent = "Copia esta instrucción y envíala a " +
+    coordinador.nombre + ". Después pega aquí su propuesta de planificación.";
+
+  const respuesta = document.createElement("textarea");
+  respuesta.id = "respuestaCoordinador";
+  respuesta.placeholder = "Pega aquí el plan propuesto por el coordinador...";
+
+  cont.append(aviso, area,
+    crearBoton("Copiar instrucción para el coordinador", () => copiar(prompt)),
+    crearBoton("Abrir " + coordinador.nombre, () => abrirUrl(coordinador.url), "secundario"),
+    respuesta);
+
+  document.getElementById("aprobarPlan").classList.remove("oculto");
+};
+
+document.getElementById("aprobarPlan").onclick = () => {
+  if (!proyectoActual) return;
+  const respuesta = document.getElementById("respuestaCoordinador");
+  if (!respuesta || !respuesta.value.trim())
+    return alert("Pega primero la propuesta del coordinador.");
+
+  proyectoActual.planTrabajo = respuesta.value.trim();
+  proyectoActual.planAprobado = true;
+  guardarProyectos();
+
+  alert("Plan de trabajo guardado y aprobado.");
+};
 document.getElementById("prepararProyecto").onclick = () => {
   sincronizarProyecto();
   if (!proyectoActual.instruccion.trim()) return alert("Escribe una instrucción para esta ronda.");
