@@ -1,4 +1,4 @@
-iconst IA = [
+const IA = [
   { id: "chatgpt", nombre: "ChatGPT", url: "https://chatgpt.com/" },
   { id: "gemini", nombre: "Gemini", url: "https://gemini.google.com/" },
   { id: "deepseek", nombre: "DeepSeek", url: "https://chat.deepseek.com/" }
