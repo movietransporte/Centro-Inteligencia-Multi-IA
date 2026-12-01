@@ -235,18 +235,18 @@ document.getElementById("planificarProyecto").onclick = () => {
   }).join("\n");
 
   const coordinador = IA.find(x => x.id === proyectoActual.coordinador);
-  if (!coordinador)
-    return alert("Selecciona una IA como coordinadora.");
+const sinCoordinador = !proyectoActual.coordinador;
 
-  const prompt = "Actúa como coordinador de una mesa de inteligencias artificiales.\n\n" +
-    "PROYECTO: " + proyectoActual.nombre + "\n\n" +
-    "TAREA ORIGINAL:\n" + proyectoActual.instruccion + "\n\n" +
-    "EQUIPO Y ROLES:\n" + equipo + "\n\n" +
-    "TU FUNCIÓN: organiza el trabajo. Divide la tarea en actividades complementarias, " +
-    "asigna una actividad concreta a cada participante según su rol, establece " +
-    "el resultado esperado y señala cómo se integrarán los resultados.\n\n" +
-    "Entrega un plan numerado, claro y verificable. No inventes datos ni fuentes. " +
-    "No ejecutes las tareas: presenta primero el plan para su revisión y aprobación.";
+const prompt = (sinCoordinador
+  ? "Actúa como organizador de una mesa de inteligencias artificiales sin coordinador.\n\n"
+  : "Actúa como coordinador de una mesa de inteligencias artificiales.\n\n") +
+  "PROYECTO: " + proyectoActual.nombre + "\n\n" +
+  "TAREA ORIGINAL:\n" + proyectoActual.instruccion + "\n\n" +
+  "EQUIPO Y ROLES:\n" + equipo + "\n\n" +
+  (sinCoordinador
+    ? "TU FUNCIÓN: propone una distribución colectiva del trabajo. Asigna actividades complementarias a cada participante según su rol, establece resultados esperados y explica cómo integrar las respuestas. Ninguna IA ejerce autoridad de coordinador.\n\n"
+    : "TU FUNCIÓN: organiza el trabajo. Divide la tarea en actividades complementarias, asigna una actividad concreta a cada participante según su rol, establece el resultado esperado y señala cómo se integrarán los resultados.\n\n") +
+  "Entrega un plan numerado, claro y verificable. No inventes datos ni fuentes. No ejecutes las tareas: presenta primero el plan para su revisión y aprobación.";
 
   const cont = document.getElementById("resultadoPlan");
   cont.replaceChildren();
