@@ -26,9 +26,13 @@ function idNuevo() {
 return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 }
 function escapar(texto) {
-return String(texto ?? "").replace(/[&<>"']/g, c => ({
-"&": "&", "<": "<", ">": ">", '"': """, "'": "'"
-}[c]));
+  return String(texto ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[c]));
 }
 function abrirUrl(url) { window.open(url, "blank", "noopener"); }
 async function copiar(texto) {
