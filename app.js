@@ -203,26 +203,100 @@ return "Trabajas como integrante de una mesa de inteligencias artificiales.\n\nP
 pregunta + "\n\nTU ROL: " + rol + "\n\n" + instruccionRol +
 "\n\nDistingue hechos, supuestos y recomendaciones. No inventes fuentes ni datos.";
 }
+
 function renderRespuestasProyecto() {
-const cont = document.getElementById("resultadosProyecto"); cont.replaceChildren();
+const cont = document.getElementById("resultadosProyecto");
+cont.replaceChildren();
+
 if (!proyectoActual) return;
+
 const ids = proyectoActual.participantes || [];
+proyectoActual.respuestas = proyectoActual.respuestas || {};
+
 ids.forEach(id => {
-const ia = IA.find(x => x.id === id); if (!ia) return;
-const bloque = document.createElement("div"); bloque.className = "ia";
-const h = document.createElement("h3"); h.textContent = ia.nombre;
-const rol = proyectoActual.roles?.[id] || "Investigador";
-const p = document.createElement("p"); p.textContent = "Rol: " + rol;
-const prompt = promptBase(proyectoActual.instruccion, rol, "todos");
-const texto = document.createElement("textarea"); texto.value = proyectoActual.respuestas?.[id] || "";
-texto.placeholder = "Pega aquí la respuesta de " + ia.nombre;
-texto.addEventListener("input", () => {
-proyectoActual.respuestas[id] = texto.value; proyectoActual.actualizado = Date.now(); guardarProyectos();
-});
-bloque.append(h,p,crearBoton("Copiar instrucción", () => copiar(prompt)),crearBoton("Abrir " + ia.nombre, () => abrirUrl(ia.url),"secundario"),texto);
-cont.appendChild(bloque);
+  const ia = IA.find(x => x.id === id);
+  if (!ia) return;
+
+  const rol = proyectoActual.roles?.[id] || "Investigador";
+  const sinCoordinador = !proyectoActual.coordinador;
+
+  let prompt;
+
+  if (sinCoordinador) {
+    const rolClave = rol.toLowerCase();
+
+    let funcionRol = "Desarrolla tu aporte desde tu especialidad y explica cómo complementa el trabajo del equipo.";
+
+    if (rolClave.includes("auditor")) {
+      funcionRol = "Audita la propuesta. Identifica riesgos, errores, contradicciones, problemas de seguridad y posibles mejoras. No asumas la coordinación.";
+    } else if (rolClave.includes("arquitecto")) {
+      funcionRol = "Diseña la estructura y arquitectura de la solución. Define componentes, funcionamiento, relaciones entre partes y requisitos técnicos. No asumas la coordinación.";
+    } else if (rolClave.includes("investigador")) {
+      funcionRol = "Investiga el problema, identifica información necesaria, verifica hechos y presenta fundamentos. Distingue hechos de supuestos.";
+    } else if (rolClave.includes("especialista")) {
+      funcionRol = "Desarrolla la solución desde tu especialidad técnica. Explica requisitos, procedimientos y alternativas.";
+    } else if (rolClave.includes("analista")) {
+      funcionRol = "Analiza el problema, compara alternativas, identifica ventajas, limitaciones y riesgos.";
+    } else if (rolClave.includes("redactor")) {
+      funcionRol = "Organiza y redacta la información con claridad, coherencia y estructura.";
+    }
+
+    const equipo = ids.map(participanteId => {
+      const participante = IA.find(x => x.id === participanteId);
+      return (participante ? participante.nombre : participanteId) +
+        " — Rol: " + (proyectoActual.roles?.[participanteId] || "Investigador");
+    }).join("\n");
+
+    prompt =
+      "Trabaja exclusivamente desde tu rol de " + rol +
+      ". No asumas autoridad de coordinador.\n\n" +
+      "PROYECTO: " + proyectoActual.nombre + "\n\n" +
+      "TAREA ORIGINAL:\n" + proyectoActual.instruccion + "\n\n" +
+      "EQUIPO Y ROLES:\n" + equipo + "\n\n" +
+      "TU RESPONSABILIDAD:\n" + funcionRol + "\n\n" +
+      "Entrega tu aporte de forma clara, concreta y verificable. " +
+      "Indica qué información necesitas de los demás participantes. " +
+      "No inventes datos ni fuentes.";
+  } else {
+    prompt = promptBase(proyectoActual.instruccion, rol, "todos");
+  }
+
+  const bloque = document.createElement("div");
+  bloque.className = "ia";
+
+  const h = document.createElement("h3");
+  h.textContent = ia.nombre;
+
+  const p = document.createElement("p");
+  p.textContent = "Rol: " + rol;
+
+  const instruccion = document.createElement("textarea");
+  instruccion.value = prompt;
+  instruccion.readOnly = true;
+
+  const texto = document.createElement("textarea");
+  texto.value = proyectoActual.respuestas[id] || "";
+  texto.placeholder = "Pega aquí la respuesta de " + ia.nombre;
+
+  texto.addEventListener("input", () => {
+    proyectoActual.respuestas[id] = texto.value;
+    proyectoActual.actualizado = Date.now();
+    guardarProyectos();
+  });
+
+  bloque.append(
+    h,
+    p,
+    instruccion,
+    crearBoton("Copiar instrucción para " + ia.nombre, () => copiar(prompt)),
+    crearBoton("Abrir " + ia.nombre, () => abrirUrl(ia.url), "secundario"),
+    texto
+  );
+
+  cont.appendChild(bloque);
 });
 }
+
 document.getElementById("planificarProyecto").onclick = () => {
 if (!proyectoActual) return;
 sincronizarProyecto();
