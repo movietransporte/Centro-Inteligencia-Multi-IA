@@ -241,40 +241,98 @@ return (ia ? ia.nombre : id) + " — Rol: " +
 const coordinador = IA.find(x => x.id === proyectoActual.coordinador);
 const sinCoordinador = !proyectoActual.coordinador;
 
-const prompt = (sinCoordinador
-? "Actúa como organizador de una mesa de inteligencias artificiales sin coordinador.\n\n"
-: "Actúa como coordinador de una mesa de inteligencias artificiales.\n\n") +
-"PROYECTO: " + proyectoActual.nombre + "\n\n" +
-"TAREA ORIGINAL:\n" + proyectoActual.instruccion + "\n\n" +
-"EQUIPO Y ROLES:\n" + equipo + "\n\n" +
-(sinCoordinador
-? "TU FUNCIÓN: propone una distribución colectiva del trabajo. Asigna actividades complementarias a cada participante según su rol, establece resultados esperados y explica cómo integrar las respuestas. Ninguna IA ejerce autoridad de coordinador.\n\n"
-: "TU FUNCIÓN: organiza el trabajo. Divide la tarea en actividades complementarias, asigna una actividad concreta a cada participante según su rol, establece el resultado esperado y señala cómo se integrarán los resultados.\n\n") +
-"Entrega un plan numerado, claro y verificable. No inventes datos ni fuentes. No ejecutes las tareas: presenta primero el plan para su revisión y aprobación.";
 
 const cont = document.getElementById("resultadoPlan");
 cont.replaceChildren();
 
-const area = document.createElement("textarea");
-area.value = prompt;
-area.readOnly = true;
-
 const aviso = document.createElement("p");
 aviso.textContent = sinCoordinador
-  ? "Copia la instrucción y envíala a la IA que elijas para proponer el plan colectivo. Después pega aquí su propuesta."
-  : "Copia esta instrucción y envíala a " +
-    coordinador.nombre + ". Después pega aquí su propuesta de planificación.";
+  ? "Cada IA recibirá una instrucción según su rol. Ninguna actuará como coordinadora."
+  : "Envía la instrucción al coordinador y pega aquí su propuesta.";
+
+cont.appendChild(aviso);
+
+if (sinCoordinador) {
+  ids.forEach(id => {
+    const ia = IA.find(x => x.id === id);
+    if (!ia) return;
+
+    const rol = proyectoActual.roles?.[id] || "Investigador";
+    const rolClave = rol.toLowerCase();
+
+    let funcionRol = "Desarrolla tu aporte desde tu especialidad y explica cómo complementa el trabajo del equipo.";
+
+    if (rolClave.includes("auditor")) {
+      funcionRol = "Audita la propuesta. Identifica riesgos, errores, contradicciones, problemas de seguridad y posibles mejoras. No asumas la coordinación.";
+    } else if (rolClave.includes("arquitecto")) {
+      funcionRol = "Diseña la estructura y arquitectura de la solución. Define componentes, funcionamiento, relaciones entre partes y requisitos técnicos. No asumas la coordinación.";
+    } else if (rolClave.includes("investigador")) {
+      funcionRol = "Investiga el problema, identifica información necesaria, verifica hechos y presenta fundamentos. Distingue hechos de supuestos.";
+    } else if (rolClave.includes("especialista")) {
+      funcionRol = "Desarrolla la solución desde tu especialidad técnica. Explica requisitos, procedimientos y alternativas.";
+    } else if (rolClave.includes("analista")) {
+      funcionRol = "Analiza el problema, compara alternativas, identifica ventajas, limitaciones y riesgos.";
+    } else if (rolClave.includes("redactor")) {
+      funcionRol = "Organiza y redacta la información con claridad, coherencia y estructura.";
+    }
+
+    const prompt =
+      "Trabaja exclusivamente desde tu rol de " + rol + ". No asumas autoridad de coordinador.\n\n" +
+      "PROYECTO: " + proyectoActual.nombre + "\n\n" +
+      "TAREA ORIGINAL:\n" + proyectoActual.instruccion + "\n\n" +
+      "EQUIPO Y ROLES:\n" + equipo + "\n\n" +
+      "TU RESPONSABILIDAD:\n" + funcionRol + "\n\n" +
+      "Entrega tu aporte de forma clara, concreta y verificable. " +
+      "Indica qué información necesitas de los demás participantes. " +
+      "No inventes datos ni fuentes.";
+
+    const bloque = document.createElement("div");
+    bloque.className = "ia";
+
+    const titulo = document.createElement("h3");
+    titulo.textContent = ia.nombre + " — " + rol;
+
+    const area = document.createElement("textarea");
+    area.value = prompt;
+    area.readOnly = true;
+
+    bloque.append(
+      titulo,
+      area,
+      crearBoton("Copiar instrucción para " + ia.nombre, () => copiar(prompt)),
+      crearBoton("Abrir " + ia.nombre, () => abrirUrl(ia.url), "secundario")
+    );
+
+    cont.appendChild(bloque);
+  });
+} else {
+  const prompt =
+    "Actúa como coordinador de una mesa de inteligencias artificiales.\n\n" +
+    "PROYECTO: " + proyectoActual.nombre + "\n\n" +
+    "TAREA ORIGINAL:\n" + proyectoActual.instruccion + "\n\n" +
+    "EQUIPO Y ROLES:\n" + equipo + "\n\n" +
+    "TU FUNCIÓN: organiza el trabajo. Divide la tarea en actividades complementarias, asigna una actividad concreta a cada participante según su rol, establece el resultado esperado y señala cómo se integrarán los resultados.\n\n" +
+    "Entrega un plan numerado, claro y verificable. No inventes datos ni fuentes. No ejecutes las tareas: presenta primero el plan para su revisión y aprobación.";
+
+  const area = document.createElement("textarea");
+  area.value = prompt;
+  area.readOnly = true;
+
+  cont.append(
+    area,
+    crearBoton("Copiar instrucción para el coordinador", () => copiar(prompt)),
+    crearBoton("Abrir " + coordinador.nombre, () => abrirUrl(coordinador.url), "secundario")
+  );
+}
 
 const respuesta = document.createElement("textarea");
 respuesta.id = "respuestaCoordinador";
-respuesta.placeholder = "Pega aquí el plan propuesto por el coordinador...";
+respuesta.placeholder = sinCoordinador
+  ? "Pega aquí las contribuciones de las IA para integrarlas..."
+  : "Pega aquí el plan propuesto por el coordinador...";
 
-cont.append(aviso, area,
-crearBoton("Copiar instrucción para el coordinador", () => copiar(prompt)),
-...(coordinador ? [
-  crearBoton("Abrir " + coordinador.nombre, () => abrirUrl(coordinador.url), "secundario")
-] : []),
-respuesta);
+cont.appendChild(respuesta);
+
 
 document.getElementById("aprobarPlan").classList.remove("oculto");
 };
