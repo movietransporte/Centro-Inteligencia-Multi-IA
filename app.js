@@ -7,8 +7,11 @@ const KEY_PROYECTOS = "mesa_proyectos_v1";
 const KEY_CONSULTAS = "mesa_consultas_rapidas_v1";
 const ROLES = ["Investigador", "Especialista técnico", "Arquitecto", "Auditor crítico", "Analista", "Redactor", "Coordinador"];
 
-let proyectos = leer(KEY_PROYECTOS, []);
-let consultas = leer(KEY_CONSULTAS, []);
+let proyectosGuardados = leer(KEY_PROYECTOS, []);
+let proyectos = Array.isArray(proyectosGuardados) ? proyectosGuardados : [];
+
+let consultasGuardadas = leer(KEY_CONSULTAS, []);
+let consultas = Array.isArray(consultasGuardadas) ? consultasGuardadas : [];
 let proyectoActual = null;
 let consultaActual = null;
 
