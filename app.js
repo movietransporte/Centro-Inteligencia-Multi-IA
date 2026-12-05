@@ -17,7 +17,28 @@ try { return JSON.parse(localStorage.getItem(clave)) ?? defecto; }
 catch (_) { return defecto; }
 }
 function guardarProyectos() {
-localStorage.setItem(KEY_PROYECTOS, JSON.stringify(proyectos));
+  try {
+    if (proyectoActual) {
+      const indice = proyectos.findIndex(p => p.id === proyectoActual.id);
+
+      if (indice !== -1) {
+        proyectos[indice] = proyectoActual;
+      }
+    }
+
+    localStorage.setItem(KEY_PROYECTOS, JSON.stringify(proyectos));
+    return true;
+
+  } catch (error) {
+    console.error("Error al guardar proyectos:", error);
+
+    if (!window.avisoErrorGuardado) {
+      window.avisoErrorGuardado = true;
+      alert("No se pudo guardar el proyecto. El navegador puede haber alcanzado el límite de almacenamiento.");
+    }
+
+    return false;
+  }
 }
 function guardarConsultas() {
 localStorage.setItem(KEY_CONSULTAS, JSON.stringify(consultas));
