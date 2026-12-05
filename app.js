@@ -16,16 +16,7 @@ function leer(clave, defecto) {
 try { return JSON.parse(localStorage.getItem(clave)) ?? defecto; }
 catch (_) { return defecto; }
 }
-function guardarProyectos() {
-  try {
-    if (proyectoActual) {
-      const indice = proyectos.findIndex(p => p.id === proyectoActual.id);
-
-      if (indice !== -1) {
-        proyectos[indice] = proyectoActual;
-      }
-    }
-
+document.getElementById("exportarProyecto").onclick = () => {
     localStorage.setItem(KEY_PROYECTOS, JSON.stringify(proyectos));
     return true;
 
