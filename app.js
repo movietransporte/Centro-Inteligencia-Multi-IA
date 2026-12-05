@@ -573,9 +573,26 @@ function renderHistorialProyecto() {
 
     const detalle = document.createElement("div");
     detalle.className = "detalle-ronda oculto";
+    const respuestas = r.respuestas || {};
 
-  
+    Object.keys(respuestas).forEach(id => {
+      const ia = IA.find(x => x.id === id);
 
+      const nombre = document.createElement("h4");
+      nombre.textContent = ia ? ia.nombre : id;
+
+      const texto = document.createElement("textarea");
+      texto.value = respuestas[id] || "";
+      texto.readOnly = true;
+      texto.rows = 8;
+
+      detalle.append(nombre, texto);
+    });
+
+    d.append(titulo, fecha, tarea, boton, recuperar, detalle);
+    cont.appendChild(d);
+  });
+}
 document.getElementById("exportarProyecto").onclick = () => {
 if (!proyectoActual) return;
 sincronizarProyecto();
