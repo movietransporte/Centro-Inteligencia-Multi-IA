@@ -55,7 +55,7 @@ document.getElementById("exportarProyecto").onclick = () => {
   URL.revokeObjectURL(url);
 };
 
-}
+
 function guardarConsultas() {
 localStorage.setItem(KEY_CONSULTAS, JSON.stringify(consultas));
 }
