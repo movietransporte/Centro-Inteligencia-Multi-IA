@@ -16,7 +16,17 @@ function leer(clave, defecto) {
 try { return JSON.parse(localStorage.getItem(clave)) ?? defecto; }
 catch (_) { return defecto; }
 }
-document.getElementById("exportarProyecto").onclick = () => {
+
+function guardarProyectos() {
+  try {
+    if (proyectoActual) {
+      const indice = proyectos.findIndex(p => p.id === proyectoActual.id);
+
+      if (indice !== -1) {
+        proyectos[indice] = proyectoActual;
+      }
+    }
+
     localStorage.setItem(KEY_PROYECTOS, JSON.stringify(proyectos));
     return true;
 
@@ -30,6 +40,21 @@ document.getElementById("exportarProyecto").onclick = () => {
 
     return false;
   }
+}
+
+document.getElementById("exportarProyecto").onclick = () => {
+  const contenido = JSON.stringify(proyectos, null, 2);
+  const archivo = new Blob([contenido], { type: "application/json" });
+  const url = URL.createObjectURL(archivo);
+  const enlace = document.createElement("a");
+
+  enlace.href = url;
+  enlace.download = "mesa_multiia_backup.json";
+  enlace.click();
+
+  URL.revokeObjectURL(url);
+};
+
 }
 function guardarConsultas() {
 localStorage.setItem(KEY_CONSULTAS, JSON.stringify(consultas));
