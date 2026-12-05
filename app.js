@@ -487,19 +487,62 @@ if (coord) panel.appendChild(crearBoton("Abrir coordinador: " + coord.nombre, ()
 document.getElementById("resultadosProyecto").appendChild(panel);
 panel.scrollIntoView({behavior:"smooth"});
 };
+
 function renderHistorialProyecto() {
-const cont = document.getElementById("historialProyecto"); cont.replaceChildren();
-if (!proyectoActual || !proyectoActual.rondas.length) return;
-const h = document.createElement("h3"); h.textContent = "Historial de rondas (" + proyectoActual.rondas.length + ")";
-cont.appendChild(h);
-proyectoActual.rondas.slice().reverse().forEach((r,i) => {
-const d = document.createElement("div"); d.className = "consulta-tarjeta";
-const titulo = document.createElement("strong"); titulo.textContent = "Ronda " + (proyectoActual.rondas.length-i);
-const fecha = document.createElement("p"); fecha.textContent = new Date(r.fecha).toLocaleString();
-const tarea = document.createElement("p"); tarea.textContent = r.instruccion;
-d.append(titulo,fecha,tarea); cont.appendChild(d);
-});
+  const cont = document.getElementById("historialProyecto");
+  cont.replaceChildren();
+
+  if (!proyectoActual || !proyectoActual.rondas.length) return;
+
+  const h = document.createElement("h3");
+  h.textContent = "Historial de rondas (" + proyectoActual.rondas.length + ")";
+  cont.appendChild(h);
+
+  proyectoActual.rondas.slice().reverse().forEach((r, i) => {
+    const d = document.createElement("div");
+    d.className = "consulta-tarjeta";
+
+    const titulo = document.createElement("strong");
+    titulo.textContent = "Ronda " + (proyectoActual.rondas.length - i);
+
+    const fecha = document.createElement("p");
+    fecha.textContent = new Date(r.fecha).toLocaleString();
+
+    const tarea = document.createElement("p");
+    tarea.textContent = r.instruccion;
+
+    const boton = crearBoton("Ver respuestas de esta ronda", () => {
+      const detalle = d.querySelector(".detalle-ronda");
+      const oculto = detalle.classList.toggle("oculto");
+      boton.textContent = oculto
+        ? "Ver respuestas de esta ronda"
+        : "Ocultar respuestas";
+    }, "secundario");
+
+    const detalle = document.createElement("div");
+    detalle.className = "detalle-ronda oculto";
+
+    const respuestas = r.respuestas || {};
+
+    Object.keys(respuestas).forEach(id => {
+      const ia = IA.find(x => x.id === id);
+
+      const nombre = document.createElement("h4");
+      nombre.textContent = ia ? ia.nombre : id;
+
+      const texto = document.createElement("textarea");
+      texto.value = respuestas[id] || "";
+      texto.readOnly = true;
+      texto.rows = 8;
+
+      detalle.append(nombre, texto);
+    });
+
+    d.append(titulo, fecha, tarea, boton, detalle);
+    cont.appendChild(d);
+  });
 }
+
 document.getElementById("exportarProyecto").onclick = () => {
 if (!proyectoActual) return;
 sincronizarProyecto();
