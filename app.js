@@ -677,7 +677,6 @@
 
     const panel = document.createElement("div");
     panel.className = "ia";
-     
 
     const h = document.createElement("h3");
     h.textContent = "Instrucción para el debate conjunto";
