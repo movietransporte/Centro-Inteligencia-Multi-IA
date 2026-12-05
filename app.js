@@ -2,6 +2,7 @@
    Mesa Multi-IA — lógica de la aplicación (vanilla JS)
    Requiere: index.html con los ids referenciados abajo.
    Incluir con: <script src="app.js" defer></script>
+   Codificación: UTF-8
    ============================================================ */
 "use strict";
 
@@ -27,7 +28,6 @@
 
   const IDS_VALIDOS = IA.map(x => x.id);
 
-  /** Acceso seguro al DOM: avisa por consola si un id no existe. */
   const $ = (id) => {
     const el = document.getElementById(id);
     if (!el) console.warn(`[mesa] Falta el elemento #${id} en el DOM`);
@@ -47,7 +47,6 @@
     return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   }
 
-  /** Disponible para futuras inserciones con innerHTML. */
   function escapar(texto) {
     return String(texto ?? "").replace(/[&<>"']/g, c => ({
       "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -77,11 +76,6 @@
     return b;
   }
 
-  /**
-   * Descarga un objeto como JSON.
-   * El revokeObjectURL va en setTimeout: hacerlo de forma síncrona
-   * cancela la descarga en Firefox y Safari.
-   */
   function descargarJSON(objeto, nombreArchivo) {
     const blob = new Blob([JSON.stringify(objeto, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
@@ -98,10 +92,6 @@
      1. Normalización de datos externos
      ---------------------------------------------------------- */
 
-  /**
-   * Sanea un proyecto venido de localStorage o de un JSON importado.
-   * Evita todos los TypeError por propiedades ausentes (rondas, roles, respuestas...).
-   */
   function normalizarProyecto(bruto) {
     if (!bruto || typeof bruto !== "object") return null;
 
@@ -123,7 +113,6 @@
       ? p.respuestas
       : {};
 
-    // Clave: sin esto, rondas.push / rondas.length lanzan TypeError.
     p.rondas = Array.isArray(p.rondas) ? p.rondas : [];
 
     p.coordinador = p.participantes.includes(p.coordinador) ? p.coordinador : "";
@@ -171,7 +160,7 @@
         if (indice !== -1) proyectos[indice] = proyectoActual;
       }
       localStorage.setItem(KEY_PROYECTOS, JSON.stringify(proyectos));
-      window.avisoErrorGuardado = false; // permite volver a avisar si falla de nuevo
+      window.avisoErrorGuardado = false;
       return true;
     } catch (error) {
       console.error("Error al guardar proyectos:", error);
@@ -248,7 +237,6 @@
     return resultado;
   }
 
-  /** Rellena el <select> de coordinador conservando `valor` si sigue siendo válido. */
   function llenarCoordinadores(select, seleccionados = [], valor = "") {
     if (!select) return;
     select.replaceChildren();
@@ -403,7 +391,7 @@
     if (indice === -1) return;
 
     proyectoActual = normalizarProyecto(proyectos[indice]);
-    proyectos[indice] = proyectoActual; // mantener la misma referencia
+    proyectos[indice] = proyectoActual;
 
     $("listaProyectos").classList.add("oculto");
     $("crearProyecto").classList.add("oculto");
@@ -418,7 +406,6 @@
     construirOpcionesEquipo($("equipoProyecto"), proyectoActual.participantes, proyectoActual.roles);
     llenarCoordinadores($("coordinadorProyecto"), proyectoActual.participantes, proyectoActual.coordinador);
 
-    // El panel de planificación pertenece al proyecto, no a la vista.
     $("resultadoPlan").replaceChildren();
     $("aprobarPlan").classList.add("oculto");
 
@@ -455,7 +442,6 @@
     $("tituloProyecto").textContent = proyectoActual.nombre;
   }
 
-  /** Versión con debounce para los eventos `input` (evita escribir en cada tecla). */
   function sincronizarDiferido() {
     clearTimeout(temporizadorGuardado);
     temporizadorGuardado = setTimeout(sincronizarProyecto, 350);
@@ -645,7 +631,6 @@
     if (!proyectoActual) return;
     sincronizarProyecto();
 
-    // Defensa extra: nunca asumir que rondas existe.
     proyectoActual.rondas = Array.isArray(proyectoActual.rondas) ? proyectoActual.rondas : [];
 
     const respuestas = {};
@@ -692,6 +677,7 @@
 
     const panel = document.createElement("div");
     panel.className = "ia";
+     
 
     const h = document.createElement("h3");
     h.textContent = "Instrucción para el debate conjunto";
@@ -813,7 +799,6 @@
     try {
       const data = JSON.parse(await file.text());
 
-      // Acepta: {proyecto} | {proyectos:[...]} | [proyecto, ...] | proyecto suelto
       const lista = Array.isArray(data?.proyectos) ? data.proyectos
                   : Array.isArray(data)              ? data
                   : data?.proyecto                   ? [data.proyecto]
@@ -826,7 +811,6 @@
       if (!validos.length) throw new Error("Formato no reconocido");
 
       validos.forEach(p => {
-        // Evita colisiones de id al reimportar el mismo fichero.
         if (proyectos.some(x => x.id === p.id)) p.id = idNuevo();
         proyectos.push(p);
       });
@@ -839,7 +823,7 @@
       console.error("Error de importación:", error);
       alert("No se pudo importar. Selecciona un respaldo JSON de Mesa Multi-IA.");
     } finally {
-      evento.target.value = ""; // permite reimportar el mismo fichero
+      evento.target.value = "";
     }
   }
 
@@ -848,8 +832,6 @@
      ---------------------------------------------------------- */
 
   function renderEquipoConsulta(reiniciar = false) {
-    // Solo construye el formulario la primera vez (o si se pide explícitamente),
-    // para no perder selecciones ni roles al cambiar de pestaña.
     if (equipoConsultaInicializado && !reiniciar) return;
     construirOpcionesEquipo($("equipoConsulta"), IDS_VALIDOS);
     actualizarCoordinadorConsulta();
@@ -893,4 +875,125 @@
       bloque.className = "ia";
 
       const h = document.createElement("h3");
-      h
+      h.textContent = ia.nombre + " — " + rol;
+
+      const area = document.createElement("textarea");
+      area.dataset.iaId = id;
+      area.placeholder = "Pega aquí la respuesta de " + ia.nombre;
+      area.addEventListener("input", () => {
+        consultaActual.respuestas[id] = area.value;
+      });
+
+      bloque.append(
+        h,
+        crearBoton("Copiar instrucción", () => copiar(prompt)),
+        crearBoton("Abrir " + ia.nombre, () => abrirUrl(ia.url), "secundario"),
+        area
+      );
+
+      cont.appendChild(bloque);
+    });
+
+    const nota = document.createElement("p");
+    nota.className = "aviso";
+    nota.textContent = "La consulta no crea un proyecto. Puedes guardar una copia en el historial si quieres conservarla.";
+    cont.prepend(nota);
+  }
+
+  function guardarConsulta() {
+    if (!consultaActual) return alert("Primero prepara una consulta.");
+
+    document.querySelectorAll('#resultadosConsulta .ia textarea[data-ia-id]').forEach(area => {
+      consultaActual.respuestas[area.dataset.iaId] = area.value;
+    });
+
+    consultas.unshift({ ...consultaActual, fecha: new Date().toISOString() });
+    guardarConsultas();
+    renderHistorialConsultas();
+    alert("Consulta guardada en el historial rápido.");
+  }
+
+  function renderHistorialConsultas() {
+    const cont = $("historialConsultas");
+    cont.replaceChildren();
+    if (!consultas.length) return;
+
+    const h = document.createElement("h3");
+    h.textContent = "Historial de consultas guardadas";
+    h.style.marginTop = "22px";
+    cont.appendChild(h);
+
+    consultas.slice(0, 20).forEach(c => {
+      const d = document.createElement("div");
+      d.className = "consulta-tarjeta";
+
+      const q = document.createElement("p");
+      q.textContent = c.pregunta;
+
+      const f = document.createElement("small");
+      f.textContent = new Date(c.fecha).toLocaleString();
+      f.style.color = "var(--muted)";
+
+      const b = crearBoton("Ver respuestas guardadas", () => {
+        const resumen = (c.participantes || []).map(id => {
+          const ia = IA.find(x => x.id === id);
+          return (ia ? ia.nombre : id) + ":\n" + (c.respuestas?.[id] || "Sin respuesta guardada");
+        }).join("\n\n");
+        alert("Pregunta:\n" + c.pregunta + "\n\n" + resumen);
+      }, "secundario");
+
+      d.append(q, f, b);
+      cont.appendChild(d);
+    });
+  }
+
+  /* ----------------------------------------------------------
+     14. Wiring de eventos
+     ---------------------------------------------------------- */
+
+  $("modoProyectos").onclick = () => mostrarModo("proyectos");
+  $("modoConsulta").onclick = () => {
+    mostrarModo("consulta");
+    renderEquipoConsulta();
+    renderHistorialConsultas();
+  };
+
+  $("crearProyecto").onclick = nuevoProyecto;
+  $("exportarProyecto").onclick = exportar;
+  $("importarProyecto").onclick = () => $("archivoImportar").click();
+  $("archivoImportar").addEventListener("change", importarDesdeArchivo);
+
+  $("cerrarProyecto").onclick = cerrarProyecto;
+  $("planificarProyecto").onclick = planificar;
+  $("aprobarPlan").onclick = aprobarPlan;
+  $("prepararProyecto").onclick = prepararRonda;
+  $("guardarRonda").onclick = guardarRonda;
+  $("debateProyecto").onclick = prepararDebate;
+
+  ["nombreProyecto", "descripcionProyecto", "instruccionProyecto"].forEach(id => {
+    $(id).addEventListener("input", sincronizarDiferido);
+    $(id).addEventListener("change", sincronizarProyecto);
+  });
+  $("estadoProyecto").addEventListener("change", sincronizarProyecto);
+
+  $("equipoProyecto").addEventListener("change", () => {
+    const selectCoord = $("coordinadorProyecto");
+    const ids = participantesSeleccionados($("equipoProyecto"));
+    llenarCoordinadores(selectCoord, ids, selectCoord.value);
+    sincronizarProyecto();
+  });
+  $("coordinadorProyecto").addEventListener("change", sincronizarProyecto);
+
+  $("equipoConsulta").addEventListener("change", actualizarCoordinadorConsulta);
+  $("prepararConsulta").onclick = prepararConsulta;
+  $("guardarConsulta").onclick = guardarConsulta;
+
+  /* ----------------------------------------------------------
+     15. Render inicial
+     ---------------------------------------------------------- */
+
+  renderListaProyectos();
+  renderEquipoConsulta();
+  renderHistorialConsultas();
+
+})();
