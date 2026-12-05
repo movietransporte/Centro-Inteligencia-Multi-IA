@@ -488,6 +488,7 @@ document.getElementById("resultadosProyecto").appendChild(panel);
 panel.scrollIntoView({behavior:"smooth"});
 };
 
+
 function renderHistorialProyecto() {
   const cont = document.getElementById("historialProyecto");
   cont.replaceChildren();
@@ -518,6 +519,62 @@ function renderHistorialProyecto() {
         ? "Ver respuestas de esta ronda"
         : "Ocultar respuestas";
     }, "secundario");
+
+    const recuperar = crearBoton("Recuperar esta ronda", () => {
+      if (!confirm("¿Recuperar esta ronda? El trabajo actual de los cuadros será reemplazado, pero la ronda guardada permanecerá intacta.")) return;
+
+      proyectoActual.instruccion = r.instruccion || "";
+      proyectoActual.participantes = [...(r.participantes || Object.keys(r.respuestas || {}))];
+      proyectoActual.roles = {...(r.roles || {})};
+      proyectoActual.coordinador = r.coordinador || "";
+      proyectoActual.respuestas = {...(r.respuestas || {})};
+
+      document.getElementById("instruccionProyecto").value = proyectoActual.instruccion;
+
+      construirOpcionesEquipo(
+        document.getElementById("equipoProyecto"),
+        proyectoActual.participantes,
+        proyectoActual.roles
+      );
+
+      llenarCoordinadores(
+        document.getElementById("coordinadorProyecto"),
+        proyectoActual.participantes,
+        proyectoActual.coordinador
+      );
+
+      proyectoActual.actualizado = Date.now();
+      guardarProyectos();
+
+      renderRespuestasProyecto();
+      renderHistorialProyecto();
+
+      alert("Ronda recuperada. Sus respuestas ya están en los cuadros de trabajo.");
+    }, "secundario");
+
+    const detalle = document.createElement("div");
+    detalle.className = "detalle-ronda oculto";
+
+    const respuestas = r.respuestas || {};
+
+    Object.keys(respuestas).forEach(id => {
+      const ia = IA.find(x => x.id === id);
+
+      const nombre = document.createElement("h4");
+      nombre.textContent = ia ? ia.nombre : id;
+
+      const texto = document.createElement("textarea");
+      texto.value = respuestas[id] || "";
+      texto.readOnly = true;
+      texto.rows = 8;
+
+      detalle.append(nombre, texto);
+    });
+
+    d.append(titulo, fecha, tarea, boton, recuperar, detalle);
+    cont.appendChild(d);
+  });
+}
 
     const detalle = document.createElement("div");
     detalle.className = "detalle-ronda oculto";
