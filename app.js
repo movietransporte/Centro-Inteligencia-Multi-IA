@@ -956,6 +956,49 @@ const ROLES = [
       cont.appendChild(d);
     });
   }
+     function renderHerramientas() {
+    const cont = $("listaHerramientas");
+    cont.replaceChildren();
+
+    if (!herramientas.length) {
+      const aviso = document.createElement("p");
+      aviso.className = "aviso";
+      aviso.textContent = "Todavía no hay herramientas registradas. Pulsa «Agregar herramienta» para comenzar.";
+      cont.appendChild(aviso);
+      return;
+    }
+
+    herramientas.forEach(herramienta => {
+      const tarjeta = document.createElement("div");
+      tarjeta.className = "consulta-tarjeta";
+
+      const nombre = document.createElement("h3");
+      nombre.textContent = herramienta.nombre || "Herramienta sin nombre";
+
+      const categoria = document.createElement("p");
+      categoria.textContent = "Categoría: " + (herramienta.categoria || "Sin categoría");
+
+      const especialidad = document.createElement("p");
+      especialidad.textContent = "Función: " + (herramienta.especialidad || "Sin especificar");
+
+      const descripcion = document.createElement("p");
+      descripcion.textContent = herramienta.descripcion || "";
+
+      const estado = document.createElement("small");
+      estado.textContent = herramienta.activa === false ? "Desactivada" : "Activa";
+      estado.style.color = "var(--muted)";
+
+      tarjeta.append(nombre, categoria, especialidad, descripcion, estado);
+
+      if (herramienta.url) {
+        tarjeta.appendChild(
+          crearBoton("Abrir herramienta", () => abrirUrl(herramienta.url), "secundario")
+        );
+      }
+
+      cont.appendChild(tarjeta);
+    });
+}
 
   /* ----------------------------------------------------------
      14. Wiring de eventos
