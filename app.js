@@ -313,12 +313,18 @@
      6. Navegación entre vistas
      ---------------------------------------------------------- */
 
-  function mostrarModo(modo) {
+    function mostrarModo(modo) {
     const esProyectos = modo === "proyectos";
+    const esConsulta = modo === "consulta";
+    const esHerramientas = modo === "herramientas";
+
     $("vistaProyectos").classList.toggle("oculto", !esProyectos);
-    $("vistaConsulta").classList.toggle("oculto", esProyectos);
+    $("vistaConsulta").classList.toggle("oculto", !esConsulta);
+    $("vistaHerramientas").classList.toggle("oculto", !esHerramientas);
+
     $("modoProyectos").classList.toggle("activo", esProyectos);
-    $("modoConsulta").classList.toggle("activo", !esProyectos);
+    $("modoConsulta").classList.toggle("activo", esConsulta);
+    $("modoHerramientas").classList.toggle("activo", esHerramientas);
   }
 
   /* ----------------------------------------------------------
