@@ -20,10 +20,12 @@
 
   const KEY_PROYECTOS = "mesa_proyectos_v2";
 const KEY_CONSULTAS = "mesa_consultas_rapidas_v2";
-  const ROLES = [
-    "Investigador", "Especialista técnico", "Arquitecto",
-    "Auditor crítico", "Analista", "Redactor", "Coordinador"
-  ];
+const KEY_HERRAMIENTAS = "mesa_herramientas_v2";
+
+const ROLES = [
+  "Investigador", "Especialista técnico", "Arquitecto",
+  "Auditor crítico", "Analista", "Redactor", "Coordinador"
+];
 
   const IDS_VALIDOS = IA.map(x => x.id);
 
