@@ -1012,7 +1012,10 @@ $("modoConsulta").onclick = () => {
   renderHistorialConsultas();
 };
 
-$("modoHerramientas").onclick = () => mostrarModo("herramientas");
+$("modoHerramientas").onclick = () => {
+  mostrarModo("herramientas");
+  renderHerramientas();
+};
 
   $("crearProyecto").onclick = nuevoProyecto;
   $("exportarProyecto").onclick = exportar;
