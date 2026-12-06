@@ -18,9 +18,8 @@
     { id: "deepseek", nombre: "DeepSeek", url: "https://chat.deepseek.com/" }
   ];
 
-  const KEY_PROYECTOS = "mesa_proyectos_v1";
-  const KEY_CONSULTAS = "mesa_consultas_rapidas_v1";
-
+  const KEY_PROYECTOS = "mesa_proyectos_v2";
+const KEY_CONSULTAS = "mesa_consultas_rapidas_v2";
   const ROLES = [
     "Investigador", "Especialista técnico", "Arquitecto",
     "Auditor crítico", "Analista", "Redactor", "Coordinador"
