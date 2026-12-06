@@ -312,7 +312,7 @@ const KEY_CONSULTAS = "mesa_consultas_rapidas_v2";
      6. Navegación entre vistas
      ---------------------------------------------------------- */
 
-    function mostrarModo(modo) {
+      function mostrarModo(modo) {
     const esProyectos = modo === "proyectos";
     const esConsulta = modo === "consulta";
     const esHerramientas = modo === "herramientas";
@@ -324,12 +324,6 @@ const KEY_CONSULTAS = "mesa_consultas_rapidas_v2";
     $("modoProyectos").classList.toggle("activo", esProyectos);
     $("modoConsulta").classList.toggle("activo", esConsulta);
     $("modoHerramientas").classList.toggle("activo", esHerramientas);
-  }
-    const esProyectos = modo === "proyectos";
-    $("vistaProyectos").classList.toggle("oculto", !esProyectos);
-    $("vistaConsulta").classList.toggle("oculto", esProyectos);
-    $("modoProyectos").classList.toggle("activo", esProyectos);
-    $("modoConsulta").classList.toggle("activo", !esProyectos);
   }
 
   /* ----------------------------------------------------------
