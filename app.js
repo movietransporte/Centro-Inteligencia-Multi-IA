@@ -133,8 +133,13 @@ const ROLES = [
     return Array.isArray(guardados) ? guardados.map(normalizarProyecto).filter(Boolean) : [];
   })();
 
-  let consultas = (() => {
+    let consultas = (() => {
     const guardadas = leer(KEY_CONSULTAS, []);
+    return Array.isArray(guardadas) ? guardadas : [];
+  })();
+
+  let herramientas = (() => {
+    const guardadas = leer(KEY_HERRAMIENTAS, []);
     return Array.isArray(guardadas) ? guardadas : [];
   })();
 
