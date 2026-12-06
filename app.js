@@ -19,7 +19,7 @@
   ];
 
   const KEY_PROYECTOS = "mesa_proyectos_v1";
-  const KEY_CONSULTAS = "mesa_consultas_rapidas_v1";
+  const KEY_HERRAMIENTAS = "mesa_herramientas_v2";
 
   const ROLES = [
     "Investigador", "Especialista técnico", "Arquitecto",
