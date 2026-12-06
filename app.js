@@ -175,18 +175,17 @@ const ROLES = [
     }
   }
 
-  function guardarConsultas() {
+    function guardarHerramientas() {
     try {
-      localStorage.setItem(KEY_CONSULTAS, JSON.stringify(consultas));
+      localStorage.setItem(KEY_HERRAMIENTAS, JSON.stringify(herramientas));
       window.avisoErrorGuardado = false;
       return true;
     } catch (error) {
-      console.error("Error al guardar consultas:", error);
-      avisarCuota("No se pudo guardar la consulta. El navegador puede haber alcanzado el límite de almacenamiento.");
+      console.error("Error al guardar herramientas:", error);
+      avisarCuota("No se pudo guardar el catálogo de herramientas. El navegador puede haber alcanzado el límite de almacenamiento.");
       return false;
     }
   }
-
   /* ----------------------------------------------------------
      4. Constructores de UI reutilizables
      ---------------------------------------------------------- */
