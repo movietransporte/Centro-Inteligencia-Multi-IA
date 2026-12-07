@@ -1017,6 +1017,14 @@ $("modoHerramientas").onclick = () => {
   renderHerramientas();
 };
 
+$("agregarHerramienta").onclick = () => {
+  $("formularioHerramienta").classList.remove("oculto");
+};
+
+$("cancelarHerramienta").onclick = () => {
+  $("formularioHerramienta").classList.add("oculto");
+};
+
   $("crearProyecto").onclick = nuevoProyecto;
   $("exportarProyecto").onclick = exportar;
   $("importarProyecto").onclick = () => $("archivoImportar").click();
